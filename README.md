@@ -1,4 +1,4 @@
-# dont-scroll
+# ⌛ Stop scrolling browser extension
 
 [Español](README.es.md)
 
