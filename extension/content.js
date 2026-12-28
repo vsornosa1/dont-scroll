@@ -7,7 +7,7 @@
   if (!key) return;
   const site = SITES[key], stateKey = `state:${key}`;
   const freshState = () => ({ count: 0, ms: 0 }); // ms: tiempo mirando la red en esta visita
-  let settings = Core.resolve(null, Object.keys(SITES)), state = freshState(), marks = [];
+  let settings = Core.resolve(null, Object.keys(SITES)), state = freshState(), marks = [], consent = false;
   const seen = new Set(), done = new WeakSet(); // posts ya contados en esta carga de la página
   let badge, wall, note = '', noteUntil = 0;
   let closeAt = 0; // > 0: popup abierto en esta pestaña
@@ -216,7 +216,7 @@
 
   function tick() {
     if (!chrome.runtime?.id) return clearInterval(timer); // extensión recargada
-    if (!settings.sites[key].on) {
+    if (!consent || !settings.sites[key].on) {
       if (badge || wall) reset();
       return;
     }
@@ -269,12 +269,13 @@
 
   const apply = (d) => {
     if ('settings' in d) settings = Core.resolve(d.settings, Object.keys(SITES));
+    if ('consent' in d) consent = !!d.consent;
     if ('marks' in d) marks = d.marks || [];
     // La pestaña que estás viendo manda; las demás se ponen al día.
     if (stateKey in d && (!timer || document.hidden)) state = { ...freshState(), ...d[stateKey] };
   };
   let timer;
-  chrome.storage.local.get(['settings', 'marks', stateKey]).then((d) => {
+  chrome.storage.local.get(['settings', 'marks', 'consent', stateKey]).then((d) => {
     apply(d);
     chrome.storage.onChanged.addListener((c) => apply(Object.fromEntries(Object.entries(c).map(([k, v]) => [k, v.newValue]))));
     timer = setInterval(tick, TICK);

@@ -58,5 +58,23 @@
   },
   "closeNow": {
     "message": "Cerrar ya"
+  },
+  "privacy": {
+    "message": "Privacidad"
+  },
+  "privacyReads": {
+    "message": "Lee los posts de las redes que actives, para contarlos y reconocer los que te aportan."
+  },
+  "privacyStores": {
+    "message": "Guarda tus ajustes, el contador, el tiempo de la visita y cuándo abriste cada red. Si marcas un post, guarda también su identificador y palabras de su texto."
+  },
+  "privacyLocal": {
+    "message": "Todo se queda en este navegador. No se envía ni se comparte con nadie, y se borra al desinstalar la extensión."
+  },
+  "privacyLink": {
+    "message": "Política de privacidad"
+  },
+  "accept": {
+    "message": "Aceptar y empezar"
   }
 }

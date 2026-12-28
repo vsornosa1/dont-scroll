@@ -9,7 +9,7 @@
 </head>
 <body>
 <header><img src="icons/128.png" alt="" width="48" height="48"><div><h1>dont-scroll</h1><p data-i18n="tagline"></p></div></header>
-<main>
+<main id="main" hidden>
 <section>
   <h2 data-i18n="networks"></h2>
   <p data-i18n="networksHelp"></p>
@@ -25,6 +25,14 @@
   <div class="row"><span id="marks"></span><button id="forget" type="button" data-i18n="forget"></button></div>
 </section>
 </main>
+<section id="privacy">
+  <h2 data-i18n="privacy"></h2>
+  <p data-i18n="privacyReads"></p>
+  <p data-i18n="privacyStores"></p>
+  <p data-i18n="privacyLocal"></p>
+  <a href="https://github.com/vsornosa1/dont-scroll/blob/main/PRIVACY.md" target="_blank" rel="noopener" data-i18n="privacyLink"></a>
+  <button id="accept" type="button" data-i18n="accept" hidden></button>
+</section>
 <p id="saved" role="status"></p>
 <script src="sites.js"></script><script src="core.js"></script><script src="options.js"></script>
 </body>

@@ -1,7 +1,9 @@
 importScripts('sites.js', 'core.js');
 
-chrome.runtime.onInstalled.addListener(({ reason }) => {
-  if (reason === 'install') chrome.runtime.openOptionsPage();
+chrome.runtime.onInstalled.addListener(async () => {
+  // Al instalar, o al actualizar desde una versión sin aviso de privacidad.
+  const { consent } = await chrome.storage.local.get('consent');
+  if (!consent) chrome.runtime.openOptionsPage();
 });
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 

@@ -20,7 +20,7 @@ const FEEDS = {
 };
 const plain = (i) => box('div', '', `post ${i}`);
 
-async function browser(t, settings, item) {
+async function browser(t, settings, item, consent = true) {
   const c = await chromium.launchPersistentContext('', {
     channel: 'chromium', viewport: { width: 1000, height: 600 }, locale: 'es-ES',
     args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
@@ -35,6 +35,7 @@ async function browser(t, settings, item) {
     // Trusted Types como en YouTube: falla si se usa innerHTML en la página.
     r.fulfill({ contentType: 'text/html; charset=utf-8', headers: { 'content-security-policy': "require-trusted-types-for 'script'" }, body: key ? html(item || FEEDS[key][1]) : '' });
   });
+  if (consent) await sw.evaluate(() => chrome.storage.local.set({ consent: 1 }));
   if (settings) await sw.evaluate((s) => chrome.storage.local.set({ settings: s }), settings);
   return {
     c, sw, errors,
@@ -126,6 +127,25 @@ test('extensión', { concurrency: 3 }, async (t) => {
     await b.sw.evaluate(() => chrome.storage.local.set({ 'opened:x': Date.now() - 21 * 60000 }));
     p = await b.open(url);
     assert.equal(await popup(p), undefined, 'pasados sus 20 minutos');
+    assert.deepEqual(b.errors, []);
+  });
+
+  it('no hace nada hasta aceptar el aviso de privacidad', async (t) => {
+    const b = await browser(t, null, null, false);
+    const p = await b.open(FEEDS.x[0]);
+    await scrollTo(p, 2);
+    assert.equal(await badge(p), undefined);
+    const stored = () => b.sw.evaluate(async () => Object.keys(await chrome.storage.local.get(null)));
+    assert.deepEqual(await stored(), []);
+    const o = await b.open(`chrome-extension://${b.sw.url().split('/')[2]}/options.html`);
+    assert(await o.isHidden('#main'));
+    if (process.env.SHOTS) await o.screenshot({ path: `${process.env.SHOTS}/consent.png` });
+    await o.click('#accept');
+    assert(await o.isVisible('#main'));
+    assert(await o.isHidden('#accept'));
+    await p.bringToFront();
+    await wait(800);
+    assert.match(await badge(p), /\/15 posts/);
     assert.deepEqual(b.errors, []);
   });
 

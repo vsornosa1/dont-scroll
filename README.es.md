@@ -22,12 +22,13 @@ Es un empujón, no un candado: siempre puedes desactivar la extensión. No afect
 1. Descarga este repositorio (Code → Download ZIP) y descomprímelo.
 2. Abre `chrome://extensions` y activa el modo de desarrollador.
 3. Pulsa "Cargar descomprimida" y elige la carpeta `extension`.
+4. Lee y acepta el aviso de privacidad en la pestaña que se abre.
 
 Necesita Chrome 123 o posterior, u otro navegador Chromium de la misma versión.
 
 ## Privacidad
 
-Sin servidores, sin analítica y sin peticiones de red. Los ajustes, contadores y marcas se quedan en tu navegador. La extensión solo lee las webs de la lista de arriba.
+Sin servidores, sin analítica y sin peticiones de red. Todo se queda en tu navegador, y la extensión no hace nada hasta que aceptas su aviso de privacidad. Más detalles en la [política de privacidad](PRIVACY.md).
 
 ## Desarrollo
 

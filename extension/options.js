@@ -47,11 +47,23 @@ function showMarks(marks = []) {
   $('marks').textContent = t('marks', [String(good), String(marks.length - good)]);
 }
 
-chrome.storage.local.get(['settings', 'marks']).then((d) => {
+chrome.storage.local.get(['settings', 'marks', 'consent']).then((d) => {
   settings = Core.resolve(d.settings, Object.keys(SITES));
   $('sites').append(...Object.keys(SITES).map(siteRow));
   $('limit').value = settings.limit;
   showMarks(d.marks);
+  showConsent(!!d.consent);
+});
+
+// Hasta que se acepta el aviso de privacidad, la extensión no lee ni guarda nada.
+function showConsent(accepted) {
+  $('main').hidden = !accepted;
+  $('accept').hidden = accepted;
+}
+$('accept').addEventListener('click', async () => {
+  await chrome.storage.local.set({ consent: Date.now() });
+  showConsent(true);
+  scrollTo(0, 0);
 });
 
 $('limit').addEventListener('change', () => {

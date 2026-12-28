@@ -24,12 +24,13 @@ It is a nudge, not a lock: you can always turn the extension off. It does not af
 1. Download this repository (Code → Download ZIP) and unzip it.
 2. Open `chrome://extensions` and turn on Developer mode.
 3. Click "Load unpacked" and choose the `extension` folder.
+4. Read and accept the privacy notice in the tab that opens.
 
 Needs Chrome 123 or later, or another Chromium browser of the same version.
 
 ## Privacy
 
-No servers, no analytics, no network requests. Settings, counters and marks stay in your browser's local storage. The extension reads pages only on the sites listed above.
+No servers, no analytics, no network requests. Everything stays in your browser, and the extension does nothing until you accept its privacy notice. Details in the [privacy policy](PRIVACY.md).
 
 ## Development
 
