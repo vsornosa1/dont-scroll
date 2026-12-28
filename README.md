@@ -1,1 +1,50 @@
-# dont-scroll
+# Corta Scroll
+
+[Español](README.es.md)
+
+A Chrome extension that counts the posts you scroll past, closes the tab when you hit your limit, and keeps you from reopening the site for a while.
+
+Works with X, LinkedIn, Instagram, Facebook, TikTok, YouTube, Reddit and Threads. X and LinkedIn are on by default.
+
+<img src="docs/options.png" alt="Settings: networks, minutes and post limit" width="560">
+
+## How it works
+
+- A small counter shows `7/15 posts` as you scroll. You choose the limit, from 1 to 50.
+- At the limit, a popup shows how many posts and minutes you spent on that visit. The tab closes 10 seconds later.
+- Each network has its own wait (30 minutes by default), counted from when you open it. Come back sooner and the tab closes.
+- Reloading, or opening a post in another tab while you are still there, does not count as reopening.
+- Messages and notifications stay open, and so do individual YouTube videos.
+- `Alt+S` marks a post as worth it and resets the counter; `Alt+N` marks it as not. After five of each, a small on-device classifier starts recognising similar posts.
+
+It is a nudge, not a lock: you can always turn the extension off. It does not affect mobile apps.
+
+## Install
+
+1. Download this repository (Code → Download ZIP) and unzip it.
+2. Open `chrome://extensions` and turn on Developer mode.
+3. Click "Load unpacked" and choose the `extension` folder.
+
+Needs Chrome 123 or later, or another Chromium browser of the same version.
+
+## Privacy
+
+No servers, no analytics, no network requests. Settings, counters and marks stay in your browser's local storage. The extension reads pages only on the sites listed above.
+
+## Development
+
+There is no build step. After a change, reload the extension in `chrome://extensions` and reload the site's tab.
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+The tests use simulated pages, so they cannot tell you when a network changes its HTML. If a counter stops moving, fix that network's selectors in [`extension/sites.js`](extension/sites.js).
+
+To add a network, add an entry there, add its domains to `extension/manifest.json`, and add a sample feed to `tests/e2e.test.js`.
+
+## License
+
+[MIT](LICENSE)

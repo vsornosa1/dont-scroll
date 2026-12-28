@@ -1,0 +1,11 @@
+{
+  "name": "corta-scroll",
+  "version": "2.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:unit": "node --test tests/core.test.js"
+  },
+  "devDependencies": { "playwright": "1.63.0" }
+}

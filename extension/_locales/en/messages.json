@@ -1,0 +1,62 @@
+{
+  "description": {
+    "message": "Closes the tab after too many posts in a row and keeps you out for a while. Everything stays local."
+  },
+  "settings": {
+    "message": "Corta Scroll settings"
+  },
+  "tagline": {
+    "message": "You set the limit. The extension closes the tab."
+  },
+  "networks": {
+    "message": "Networks"
+  },
+  "networksHelp": {
+    "message": "Turn on the ones to limit. Minutes count from when you open the network: until they pass, you can't open it again. 0 means no wait."
+  },
+  "minutesFor": {
+    "message": "Minutes before reopening $1"
+  },
+  "limit": {
+    "message": "Posts in a row"
+  },
+  "limitHelp": {
+    "message": "1 to 50. When you get there, the warning appears and the tab closes."
+  },
+  "learning": {
+    "message": "What is worth it"
+  },
+  "learningHelp": {
+    "message": "If the post in the middle is worth it, press Alt+S and the counter goes back to zero. If not, Alt+N. After 5 marks of each kind it starts recognising them by their text."
+  },
+  "marks": {
+    "message": "$1 worth it, $2 not."
+  },
+  "forget": {
+    "message": "Delete marks"
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "useful": {
+    "message": "Worth it"
+  },
+  "notUseful": {
+    "message": "Not worth it"
+  },
+  "limitReached": {
+    "message": "$1 posts and $2 min on $3"
+  },
+  "alreadyOpened": {
+    "message": "You already opened $1 $2 min ago"
+  },
+  "backAt": {
+    "message": "You can come back at $1."
+  },
+  "closingIn": {
+    "message": "Closing $1 in $2 s."
+  },
+  "closeNow": {
+    "message": "Close now"
+  }
+}

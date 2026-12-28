@@ -1,0 +1,62 @@
+{
+  "description": {
+    "message": "Cierra la pestaña cuando llevas demasiados posts seguidos y no te deja volver a abrirla durante un rato. Todo en local."
+  },
+  "settings": {
+    "message": "Ajustes de Corta Scroll"
+  },
+  "tagline": {
+    "message": "Tú pones el límite. La extensión cierra la pestaña."
+  },
+  "networks": {
+    "message": "Redes"
+  },
+  "networksHelp": {
+    "message": "Marca las que quieras limitar. Los minutos cuentan desde que abres la red: hasta que pasen, no podrás volver a abrirla. Con 0 no hay espera."
+  },
+  "minutesFor": {
+    "message": "Minutos sin volver a abrir $1"
+  },
+  "limit": {
+    "message": "Posts seguidos"
+  },
+  "limitHelp": {
+    "message": "De 1 a 50. Al llegar sale el aviso y se cierra la pestaña."
+  },
+  "learning": {
+    "message": "Lo que sí te aporta"
+  },
+  "learningHelp": {
+    "message": "Si el post del centro te aporta, pulsa Alt+S y el contador vuelve a cero. Si no, Alt+N. Con 5 marcas de cada tipo empieza a reconocerlos por su texto."
+  },
+  "marks": {
+    "message": "$1 te aportan, $2 no."
+  },
+  "forget": {
+    "message": "Borrar marcas"
+  },
+  "saved": {
+    "message": "Guardado"
+  },
+  "useful": {
+    "message": "Me aporta"
+  },
+  "notUseful": {
+    "message": "No me aporta"
+  },
+  "limitReached": {
+    "message": "$1 posts y $2 min en $3"
+  },
+  "alreadyOpened": {
+    "message": "Ya has abierto $1 hace $2 min"
+  },
+  "backAt": {
+    "message": "Podrás volver a las $1."
+  },
+  "closingIn": {
+    "message": "Cierro $1 en $2 s."
+  },
+  "closeNow": {
+    "message": "Cerrar ya"
+  }
+}

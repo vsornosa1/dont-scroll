@@ -1,0 +1,26 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16181b);--ink:light-dark(#16181b,#eeefef);--dim:light-dark(#5c636b,#a2a9b0);--line:light-dark(#dfe2e5,#33383d);--on:light-dark(#c7372f,#f0685f)}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:600px;padding:40px 20px 80px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;margin-bottom:32px}
+h1{font-size:24px;line-height:1.2;margin:0}
+h2{font-size:17px;margin:0 0 4px}
+p{margin:0;color:var(--dim);font-size:14px}
+section{border-top:1px solid var(--line);padding:24px 0}
+.row{display:flex;gap:24px;align-items:center;justify-content:space-between}
+#marks{font-variant-numeric:tabular-nums}
+section>.row{margin-top:16px}
+ul{list-style:none;margin:16px 0 0;padding:0}
+li{display:flex;align-items:center;justify-content:space-between;min-height:48px}
+li label{display:flex;align-items:center;gap:12px;flex:1;min-height:48px;cursor:pointer}
+li>span{color:var(--dim);font-size:14px}
+li>span[hidden]{display:none}
+input[type=number]{font:inherit;width:80px;padding:7px 10px;margin-right:6px;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;text-align:right}
+input[type=checkbox]{appearance:none;flex:none;width:40px;height:24px;margin:0;border-radius:12px;background:var(--dim);cursor:pointer;transition:background .15s}
+input[type=checkbox]::before{content:"";display:block;width:18px;height:18px;margin:3px;border-radius:50%;background:#fff;transition:translate .15s}
+input[type=checkbox]:checked{background:var(--on)}
+input[type=checkbox]:checked::before{translate:16px}
+button{font:inherit;font-size:14px;padding:8px 14px;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+#saved{position:fixed;left:50%;bottom:24px;translate:-50%;padding:8px 16px;border-radius:8px;background:var(--ink);color:var(--bg)}
+#saved:empty{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

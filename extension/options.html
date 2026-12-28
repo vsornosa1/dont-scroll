@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Corta Scroll</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<header><img src="icons/128.png" alt="" width="48" height="48"><div><h1>Corta Scroll</h1><p data-i18n="tagline"></p></div></header>
+<main>
+<section>
+  <h2 data-i18n="networks"></h2>
+  <p data-i18n="networksHelp"></p>
+  <ul id="sites"></ul>
+</section>
+<section class="row">
+  <div><h2><label for="limit" data-i18n="limit"></label></h2><p data-i18n="limitHelp"></p></div>
+  <input id="limit" type="number" min="1" max="50">
+</section>
+<section>
+  <h2 data-i18n="learning"></h2>
+  <p data-i18n="learningHelp"></p>
+  <div class="row"><span id="marks"></span><button id="forget" type="button" data-i18n="forget"></button></div>
+</section>
+</main>
+<p id="saved" role="status"></p>
+<script src="sites.js"></script><script src="core.js"></script><script src="options.js"></script>
+</body>
+</html>
