@@ -3,7 +3,7 @@
     "message": "Closes the tab after too many posts in a row and keeps you out for a while. Everything stays local."
   },
   "settings": {
-    "message": "Corta Scroll settings"
+    "message": "dont-scroll settings"
   },
   "tagline": {
     "message": "You set the limit. The extension closes the tab."

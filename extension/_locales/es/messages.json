@@ -3,7 +3,7 @@
     "message": "Cierra la pestaña cuando llevas demasiados posts seguidos y no te deja volver a abrirla durante un rato. Todo en local."
   },
   "settings": {
-    "message": "Ajustes de Corta Scroll"
+    "message": "Ajustes de dont-scroll"
   },
   "tagline": {
     "message": "Tú pones el límite. La extensión cierra la pestaña."
