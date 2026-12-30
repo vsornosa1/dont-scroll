@@ -66,7 +66,7 @@
     "message": "It reads the posts on the networks you turn on, to count them and recognise the ones worth your time."
   },
   "privacyStores": {
-    "message": "It stores your settings, the counter, the time spent on the visit and when you opened each network. If you mark a post, it also stores its ID and words from its text."
+    "message": "It stores your settings, the counter, the posts counted and the time spent on the visit and when you opened each network. If you mark a post, it also stores its ID and words from its text."
   },
   "privacyLocal": {
     "message": "Everything stays in this browser. Nothing is sent or shared with anyone, and it is deleted when you uninstall the extension."

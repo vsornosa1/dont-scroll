@@ -10,7 +10,7 @@ Works with X, LinkedIn, Instagram, Facebook, TikTok, YouTube, Reddit and Threads
 
 ## How it works
 
-- A small counter shows `7/15 posts` as you scroll. You choose the limit, from 1 to 50.
+- A small counter shows `7/15 posts` as you scroll. You choose the limit, from 1 to 50. All open tabs of the same network share one counter.
 - At the limit, a popup shows how many posts and minutes you spent on that visit. The tab closes 10 seconds later.
 - Each network has its own wait (30 minutes by default), counted from when you open it. Come back sooner and the tab closes.
 - Reloading, or opening a post in another tab while you are still there, does not count as reopening.

@@ -130,6 +130,34 @@ test('extensión', { concurrency: 3 }, async (t) => {
     assert.deepEqual(b.errors, []);
   });
 
+  it('todas las pestañas de una red comparten el contador', async (t) => {
+    const b = await browser(t, allOn({ limit: 6 }));
+    const url = FEEDS.reddit[0];
+    const a = await b.open(url);
+    for (const i of [1, 2]) await scrollTo(a, i);
+    // Abre el post 3, ya contado, en otra pestaña: esta simulación enseña los mismos posts desde el 1.
+    const popped = b.c.waitForEvent('page');
+    await a.evaluate(() => { window.open('/r/a/comments/3/', '_blank'); });
+    const c = await popped;
+    await wait(1200);
+    assert.deepEqual([await badge(a), await badge(c)], ['3/6 posts', '3/6 posts'], 'no se cuenta dos veces');
+    await scrollTo(c, 3);
+    assert.deepEqual([await badge(a), await badge(c)], ['4/6 posts', '4/6 posts'], 'la otra se actualiza');
+    await a.bringToFront();
+    await a.reload();
+    await wait(700);
+    assert.equal(await badge(a), '4/6 posts', 'recargar no recuenta');
+    // Las dos a la vez no se pisan.
+    await Promise.all([scrollTo(a, 4), scrollTo(c, 4)]);
+    assert.deepEqual([await badge(a), await badge(c)], ['5/6 posts', '5/6 posts']);
+    const li = await b.open(FEEDS.linkedin[0]);
+    assert.equal(await badge(li), '1/6 posts', 'cada red lleva el suyo');
+    await a.bringToFront();
+    await scrollTo(a, 5);
+    assert.match(await popup(a), /6 posts/);
+    assert.deepEqual(b.errors, []);
+  });
+
   it('no hace nada hasta aceptar el aviso de privacidad', async (t) => {
     const b = await browser(t, null, null, false);
     const p = await b.open(FEEDS.x[0]);

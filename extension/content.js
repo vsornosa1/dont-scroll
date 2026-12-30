@@ -1,5 +1,5 @@
 (() => {
-  const TICK = 250, MAX_MARKS = 400, CLOSE_AFTER = 10000, DENIED_AFTER = 5000;
+  const TICK = 250, MAX_MARKS = 400, CLOSE_AFTER = 10000, DENIED_AFTER = 5000, FLUSH_EVERY = 5000;
   const AD = /^(ad|anuncio|promoted|promocionado|publicidad|patrocinado|sponsored)$/i;
 
   const t = chrome.i18n.getMessage;
@@ -72,20 +72,22 @@
     return r.height > 40 && h >= Math.min(r.height, innerHeight) / 2;
   };
 
-  const saveState = () => chrome.storage.local.set({ [stateKey]: state });
-
-  function tally(useful) {
-    state.count = useful ? 0 : state.count + 1;
-    if (state.count >= settings.limit) {
-      state.count = 0;
-      closeAt = Date.now() + CLOSE_AFTER;
+  // El contador lo lleva background.js, para que sea el mismo en todas las pestañas de la red.
+  let pendingMs = 0, sending = false, flushedAt = 0;
+  async function send(posts) {
+    sending = true;
+    const ms = pendingMs;
+    pendingMs = 0;
+    flushedAt = Date.now();
+    const res = await chrome.runtime.sendMessage({ type: 'count', site: key, posts, ms }).catch(() => null);
+    sending = false;
+    if (!res) {
+      pendingMs += ms;
+      return;
     }
-  }
-
-  function judge(post) {
-    seen.add(post.id);
-    tally(Core.isUseful(post, marks));
-    saveState();
+    state = res.state;
+    if (res.reached) closeAt = Date.now() + CLOSE_AFTER;
+    render();
   }
 
   // El post del centro de la pantalla.
@@ -104,12 +106,12 @@
   function mark(useful) {
     const post = videoInUrl() || readMiddle();
     if (!post) return;
-    const alreadyBad = seen.has(post.id) && !Core.isUseful(post, marks);
+    const wasBad = seen.has(post.id) && !Core.isUseful(post, marks);
     marks = [...marks.filter((m) => m.id !== post.id), { id: post.id, useful, tokens: Core.tokens(post.text) }].slice(-MAX_MARKS);
     chrome.storage.local.set({ marks });
+    const seenBefore = seen.has(post.id);
     seen.add(post.id);
-    if (useful || !alreadyBad) tally(useful);
-    saveState();
+    send([{ id: post.id, useful, remark: useful || (seenBefore && !wasBad) }]);
     note = useful ? `✓ ${t('useful')}` : `✗ ${t('notUseful')}`;
     noteUntil = Date.now() + 1500;
     render();
@@ -143,10 +145,6 @@
     const res = await chrome.runtime.sendMessage({ type: 'enter', site: key, returning }).catch(() => null);
     if (!res) { access = 'unknown'; return; }
     access = res.ok ? 'in' : 'out';
-    if (res.fresh) {
-      state = freshState();
-      saveState();
-    }
     if (!res.ok) {
       denied = res;
       closeAt = Date.now() + DENIED_AFTER;
@@ -210,7 +208,7 @@
   function trackTime() {
     const now = Date.now();
     // El tope evita sumar el rato que el equipo estuvo suspendido.
-    if (access === 'in' && !closeAt && !document.hidden) state.ms += Math.min(now - lastTick, 2 * TICK);
+    if (access === 'in' && !closeAt && !document.hidden) pendingMs += Math.min(now - lastTick, 2 * TICK);
     lastTick = now;
   }
 
@@ -224,18 +222,21 @@
     const paused = render();
     if (paused || document.hidden) return;
     if (access === 'unknown') enter();
-    if (access !== 'in') return;
+    if (access !== 'in' || sending) return;
+    const found = [];
+    const add = (post) => {
+      if (seen.has(post.id)) return;
+      seen.add(post.id);
+      found.push({ id: post.id, useful: Core.isUseful(post, marks) });
+    };
     const video = videoInUrl();
-    if (video && !seen.has(video.id)) judge(video);
+    if (video) add(video);
     for (const el of video ? [] : posts()) {
       if (done.has(el) || !reached(el)) continue;
       done.add(el);
-      const post = read(el);
-      if (seen.has(post.id)) continue;
-      judge(post);
-      if (closeAt) break;
+      add(read(el));
     }
-    render();
+    if (found.length || Date.now() - flushedAt > FLUSH_EVERY) send(found);
   }
 
   let queued = false;
@@ -261,18 +262,17 @@
     if (msg === 'inside?') reply(access === 'in' ? key : null);
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && access === 'in' && chrome.runtime?.id) saveState();
+    if (document.hidden && access === 'in' && chrome.runtime?.id) send([]);
   });
   window.addEventListener('pagehide', () => {
-    if (access === 'in' && chrome.runtime?.id) chrome.runtime.sendMessage({ type: 'leave', site: key }).catch(() => {});
+    if (access === 'in' && chrome.runtime?.id) chrome.runtime.sendMessage({ type: 'leave', site: key, ms: pendingMs }).catch(() => {});
   });
 
   const apply = (d) => {
     if ('settings' in d) settings = Core.resolve(d.settings, Object.keys(SITES));
     if ('consent' in d) consent = !!d.consent;
     if ('marks' in d) marks = d.marks || [];
-    // La pestaña que estás viendo manda; las demás se ponen al día.
-    if (stateKey in d && (!timer || document.hidden)) state = { ...freshState(), ...d[stateKey] };
+    if (stateKey in d) state = { ...freshState(), ...d[stateKey] };
   };
   let timer;
   chrome.storage.local.get(['settings', 'marks', 'consent', stateKey]).then((d) => {
