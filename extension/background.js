@@ -30,9 +30,10 @@ const setSeen = (site, seen) => chrome.storage.session.set({ [`seen:${site}`]: s
 // posts: [{ id, useful, remark }]. `remark`: el usuario acaba de cambiar su valoración, así que cuenta aunque ya se viera.
 async function count({ site, posts, ms }) {
   const key = `state:${site}`, seenKey = `seen:${site}`;
-  const { settings, [key]: saved } = await chrome.storage.local.get(['settings', key]);
+  const openedKey = `opened:${site}`;
+  const { settings, [key]: saved, [openedKey]: opened = 0 } = await chrome.storage.local.get(['settings', key, openedKey]);
   const seen = (await chrome.storage.session.get(seenKey))[seenKey] || [];
-  const { limit } = Core.resolve(settings, Object.keys(SITES));
+  const { limit, sites } = Core.resolve(settings, Object.keys(SITES));
   const state = { count: saved?.count || 0, ms: (saved?.ms || 0) + ms };
   let reached = false;
   for (const { id, useful, remark } of posts) {
@@ -48,7 +49,7 @@ async function count({ site, posts, ms }) {
   }
   await chrome.storage.local.set({ [key]: state });
   if (posts.length) await setSeen(site, seen);
-  return { state, reached };
+  return { state, reached, until: opened + sites[site].minutes * 60000 };
 }
 
 async function enter({ site, returning }, tab) {
@@ -84,7 +85,7 @@ async function leave({ site, ms }, tab) {
 let queue = Promise.resolve();
 chrome.runtime.onMessage.addListener((msg, { tab }, reply) => {
   if (!tab) return;
-  const run = { close: closeTab, enter: (t) => enter(msg, t), leave: (t) => leave(msg, t), count: () => count(msg) }[msg.type];
+  const run = { close: closeTab, enter: (t) => enter(msg, t), leave: (t) => leave(msg, t), count: () => count(msg), settings: () => chrome.runtime.openOptionsPage() }[msg.type];
   if (!run) return;
   queue = queue.then(() => run(tab)).then(reply, (e) => { console.error(e); reply(null); });
   return true;

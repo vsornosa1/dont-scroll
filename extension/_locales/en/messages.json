@@ -44,17 +44,8 @@
   "notUseful": {
     "message": "Not worth it"
   },
-  "limitReached": {
-    "message": "$1 posts and $2 min on $3"
-  },
-  "alreadyOpened": {
-    "message": "You already opened $1 $2 min ago"
-  },
-  "backAt": {
-    "message": "You can come back at $1."
-  },
   "closingIn": {
-    "message": "Closing $1 in $2 s."
+    "message": "This tab closes in $1 s"
   },
   "closeNow": {
     "message": "Close now"
@@ -76,5 +67,35 @@
   },
   "accept": {
     "message": "Accept and start"
+  },
+  "limitTitle": {
+    "message": "You've reached your limit on $1"
+  },
+  "limitWhy": {
+    "message": "You chose to stop at $1 posts."
+  },
+  "limitBack": {
+    "message": "You can come back at $1."
+  },
+  "statPosts": {
+    "message": "posts in a row"
+  },
+  "statVisit": {
+    "message": "on this visit"
+  },
+  "waitTitle": {
+    "message": "It's too soon to go back to $1"
+  },
+  "waitWhy": {
+    "message": "You chose to wait $1 min between visits."
+  },
+  "statOpened": {
+    "message": "since you opened it"
+  },
+  "statBack": {
+    "message": "you can come back"
+  },
+  "change": {
+    "message": "Change my limits"
   }
 }

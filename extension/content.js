@@ -1,5 +1,5 @@
 (() => {
-  const TICK = 250, MAX_MARKS = 400, CLOSE_AFTER = 10000, DENIED_AFTER = 5000, FLUSH_EVERY = 5000;
+  const TICK = 250, MAX_MARKS = 400, CLOSE_AFTER = 20000, DENIED_AFTER = 15000, FLUSH_EVERY = 5000;
   const AD = /^(ad|anuncio|promoted|promocionado|publicidad|patrocinado|sponsored)$/i;
 
   const t = chrome.i18n.getMessage;
@@ -13,6 +13,7 @@
   let closeAt = 0; // > 0: popup abierto en esta pestaña
   let access = 'unknown'; // unknown → asking → in | out
   let denied = null; // { opened, until } si la abriste hace poco
+  let backAt = 0; // cuándo podrás volver a abrirla
 
   function hash(s) {
     let h = 5381;
@@ -86,7 +87,10 @@
       return;
     }
     state = res.state;
-    if (res.reached) closeAt = Date.now() + CLOSE_AFTER;
+    if (res.reached) {
+      closeAt = Date.now() + CLOSE_AFTER;
+      backAt = res.until;
+    }
     render();
   }
 
@@ -147,15 +151,75 @@
     access = res.ok ? 'in' : 'out';
     if (!res.ok) {
       denied = res;
+      backAt = res.until;
       closeAt = Date.now() + DENIED_AFTER;
     }
     tick();
   }
 
-  function title() {
+  const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  function icon() {
+    const make = (tag, attrs) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    };
+    const svg = make('svg', { viewBox: '0 0 128 128', 'aria-hidden': 'true' });
+    svg.append(make('rect', { width: 128, height: 128, rx: 28, fill: '#c7372f' }), make('path', {
+      d: 'M34 34l30 30 30-30M30 92h68', fill: 'none', stroke: '#fff', 'stroke-width': 14, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+    }));
+    return svg;
+  }
+
+  // Dice qué ha pasado, por qué (lo eligió el usuario) y cuándo puede volver.
+  function showWall() {
     const min = Math.floor((denied ? Date.now() - denied.opened : state.ms) / 60000);
-    const time = min < 1 ? '<1' : String(min);
-    return denied ? t('alreadyOpened', [site.name, time]) : t('limitReached', [String(settings.limit), time, site.name]);
+    const time = `${min < 1 ? '<1' : min} min`;
+    const canReturnNow = backAt <= closeAt;
+    const info = denied ? {
+      title: t('waitTitle', site.name),
+      why: t('waitWhy', String(settings.sites[key].minutes)),
+      stats: [[time, t('statOpened')], [clock(backAt), t('statBack')]],
+    } : {
+      title: t('limitTitle', site.name),
+      why: t('limitWhy', String(settings.limit)) + (canReturnNow ? '' : ` ${t('limitBack', clock(backAt))}`),
+      stats: [[String(settings.limit), t('statPosts')], [time, t('statVisit')]],
+    };
+    const closeButton = h('button', { className: 'main', textContent: t('closeNow'), onclick: closeTab });
+    const box = h('div', { className: 'box' },
+      h('div', { className: 'brand' }, icon(), 'dont-scroll'),
+      h('h1', { id: 'h', textContent: info.title }),
+      h('p', { id: 'why', textContent: info.why }),
+      h('dl', {}, ...info.stats.map(([value, label]) => h('div', {}, h('dt', { textContent: label }), h('dd', { textContent: value })))),
+      closeButton,
+      h('button', { className: 'link', textContent: t('change'), onclick: () => chrome.runtime.sendMessage({ type: 'settings' }).catch(() => {}) }),
+      h('div', { className: 'left' }, h('span', { id: 't' }), h('div', { className: 'track' }, h('div', { className: 'bar' }))));
+    box.setAttribute('role', 'alertdialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'h');
+    box.setAttribute('aria-describedby', 'why');
+    wall = host('inset:0;z-index:2147483647', `
+      main{color-scheme:light dark;--bg:light-dark(#fff,#1d2024);--ink:light-dark(#16181b,#eeefef);--dim:light-dark(#5c636b,#a8afb6);--soft:light-dark(#f1f2f4,#2a2e33);
+        position:absolute;inset:0;display:grid;place-items:center;overflow:auto;background:#000b;font:16px/1.5 system-ui,sans-serif;color:var(--ink)}
+      .box{box-sizing:border-box;width:min(400px,100vw - 32px);margin:16px 0;padding:28px;border-radius:20px;background:var(--bg)}
+      .brand{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--dim)}svg{width:24px;height:24px}
+      h1{margin:20px 0 8px;font-size:24px;line-height:1.25;text-wrap:balance}p{margin:0;color:var(--dim)}
+      dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 24px}
+      dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:14px 16px;border-radius:12px;background:var(--soft)}
+      dt{font-size:13px;line-height:1.35;color:var(--dim)}dd{margin:0;font-size:26px;line-height:1.25;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+      button{display:block;width:100%;font:inherit;cursor:pointer;border:0;border-radius:10px}
+      button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+      .main{padding:12px;font-weight:600;color:var(--bg);background:var(--ink)}
+      .link{margin-top:4px;padding:10px;font-size:14px;color:var(--dim);background:none}.link:hover{text-decoration:underline}
+      .left{margin-top:12px;font-size:13px;text-align:center;color:var(--dim);font-variant-numeric:tabular-nums}
+      .track{height:4px;margin-top:8px;border-radius:2px;background:var(--soft);overflow:hidden}
+      .bar{height:100%;border-radius:2px;background:#c7372f;transform-origin:left;animation:left ${closeAt - Date.now()}ms linear forwards}
+      @keyframes left{to{transform:scaleX(0)}}
+      @media(prefers-reduced-motion:reduce){.track{display:none}}`,
+    h('main', {}, box));
+    closeButton.focus();
+    document.documentElement.style.overflow = 'hidden';
   }
 
   function reset() {
@@ -171,25 +235,10 @@
     const exempt = site.exempt(location.pathname);
     const closing = closeAt > 0;
 
-    if (closing && !wall?.el.isConnected) {
-      const button = h('button', { textContent: t('closeNow'), onclick: closeTab });
-      const box = h('div', {}, h('h1', { id: 'h', textContent: title() }), h('p', { id: 't' }), button);
-      box.setAttribute('role', 'alertdialog');
-      box.setAttribute('aria-labelledby', 'h');
-      box.setAttribute('aria-describedby', 't');
-      wall = host('inset:0;z-index:2147483647', `
-        main{position:absolute;inset:0;display:grid;place-items:center;background:#000a;font:16px/1.5 system-ui,sans-serif}
-        div{background:#fff;color:#14171a;border-radius:12px;padding:28px;max-width:360px;margin:20px;text-align:center}
-        h1{font-size:22px;line-height:1.3;margin:0 0 8px;text-wrap:balance}p{margin:0 0 20px}
-        button{font:inherit;font-weight:600;color:#fff;background:#14171a;border:0;border-radius:8px;padding:10px 20px;cursor:pointer}`,
-      h('main', {}, box));
-      button.focus();
-      document.documentElement.style.overflow = 'hidden';
-    }
+    if (closing && !wall?.el.isConnected) showWall();
     if (closing) {
       const s = Math.max(0, Math.ceil((closeAt - Date.now()) / 1000));
-      const back = denied && new Date(denied.until).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      wall.root.querySelector('#t').textContent = `${denied ? `${t('backAt', back)} ` : ''}${t('closingIn', [site.name, String(s)])}`;
+      wall.root.querySelector('#t').textContent = t('closingIn', String(s));
       document.querySelectorAll('video, audio').forEach((v) => v.pause());
       if (s === 0) closeTab();
     }

@@ -100,26 +100,32 @@ test('extensión', { concurrency: 3 }, async (t) => {
     await wait(1800);
     assert.equal(await badge(p), '0/3 posts');
     await p.goto('about:blank');
+    await wait(300); // deja que se guarde el tiempo de la página anterior
     await b.sw.evaluate(async () => { // simula 12 minutos ya acumulados
       const { 'state:x': s } = await chrome.storage.local.get('state:x');
       await chrome.storage.local.set({ 'state:x': { ...s, ms: 12 * 60000 } });
     });
     await p.goto(url); // sigue siendo la misma visita
     await wait(600);
-    const closed = p.waitForEvent('close', { timeout: 13000 });
+    const closed = p.waitForEvent('close', { timeout: 24000 });
     for (const i of [1, 2, 3]) await scrollTo(p, i);
-    assert.match(await popup(p), /3 posts (y|and) 12 min (en|on) X/);
+    const text = await popup(p);
+    assert.match(text, /(límite en|limit on) X/);
+    assert.match(text, /(a los|at) 3 posts/);
+    assert.match(text, /12 min/);
+    assert.match(text, /\d\d?:\d\d/, 'dice cuándo puedes volver');
     if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/popup.png` });
     await closed;
 
     p = await b.open(url);
-    assert.match(await popup(p), /X/);
+    assert.match(await popup(p), /(esperar|wait) 20 min/);
+    if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/wait.png` });
     const { opened, now } = await b.sw.evaluate(async () => ({ opened: (await chrome.storage.local.get('opened:x'))['opened:x'], now: Date.now() }));
     assert(now - opened < 60000);
     await p.reload();
     await wait(600);
     assert(await popup(p), 'recargar no quita el aviso');
-    await p.waitForEvent('close', { timeout: 8000 });
+    await p.waitForEvent('close', { timeout: 18000 });
 
     p = await b.open('https://x.com/messages');
     assert.equal(await popup(p), undefined);

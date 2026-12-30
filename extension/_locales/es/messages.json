@@ -44,20 +44,11 @@
   "notUseful": {
     "message": "No me aporta"
   },
-  "limitReached": {
-    "message": "$1 posts y $2 min en $3"
-  },
-  "alreadyOpened": {
-    "message": "Ya has abierto $1 hace $2 min"
-  },
-  "backAt": {
-    "message": "Podrás volver a las $1."
-  },
   "closingIn": {
-    "message": "Cierro $1 en $2 s."
+    "message": "Esta pestaña se cierra en $1 s"
   },
   "closeNow": {
-    "message": "Cerrar ya"
+    "message": "Cerrar ahora"
   },
   "privacy": {
     "message": "Privacidad"
@@ -76,5 +67,35 @@
   },
   "accept": {
     "message": "Aceptar y empezar"
+  },
+  "limitTitle": {
+    "message": "Has llegado a tu límite en $1"
+  },
+  "limitWhy": {
+    "message": "Tú elegiste parar a los $1 posts."
+  },
+  "limitBack": {
+    "message": "Podrás volver a las $1."
+  },
+  "statPosts": {
+    "message": "posts seguidos"
+  },
+  "statVisit": {
+    "message": "en esta visita"
+  },
+  "waitTitle": {
+    "message": "Aún es pronto para volver a $1"
+  },
+  "waitWhy": {
+    "message": "Tú elegiste esperar $1 min entre una visita y otra."
+  },
+  "statOpened": {
+    "message": "desde que la abriste"
+  },
+  "statBack": {
+    "message": "podrás volver"
+  },
+  "change": {
+    "message": "Cambiar mis límites"
   }
 }
