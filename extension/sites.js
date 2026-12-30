@@ -5,6 +5,7 @@
 //   text    selector del texto; si falta, se usa todo el contenido
 //   video   ruta que cambia con cada vídeo (Shorts, Reels): cuenta uno por dirección
 //   exempt  rutas que ni cuentan ni se bloquean
+//   reading página de un solo post: abrirlo para leerlo no suma
 //   guess   rutas donde, si `posts` no encuentra nada, se deduce el feed por su forma
 const link = (selector, re) => (el) => el.querySelector(selector)?.getAttribute('href')?.match(re)?.[1];
 const attr = (...names) => (el) => names.map((n) => el.getAttribute(n)).find(Boolean);
@@ -49,6 +50,7 @@ const SITES = {
     hosts: ['facebook.com'],
     posts: '[role="feed"] > div, [data-pagelet^="FeedUnit"], [aria-posinset]',
     video: /^\/reel\/(\d+)/,
+    reading: /^\/([^/]+\/posts\/.|groups\/[^/]+\/(posts|permalink)\/.|permalink\.php|story\.php|photo(\.php|\/|$))/,
     exempt: (p) => /^\/(messages|notifications|settings|login|checkpoint|recover)(\/|$|\.php)/.test(p),
     guess: /^\/(home\.php)?$/,
   },
@@ -73,6 +75,7 @@ const SITES = {
     hosts: ['reddit.com'],
     posts: 'shreddit-post, #siteTable > .thing.link',
     id: attr('id', 'data-fullname'),
+    reading: /\/(comments|gallery)\/[a-z0-9]+/i,
     exempt: (p) => /^\/(message|chat|notifications|settings|login|register)(\/|$)/.test(p),
   },
   threads: {

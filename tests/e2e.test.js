@@ -138,12 +138,12 @@ test('extensión', { concurrency: 3 }, async (t) => {
 
   it('todas las pestañas de una red comparten el contador', async (t) => {
     const b = await browser(t, allOn({ limit: 6 }));
-    const url = FEEDS.reddit[0];
+    const url = FEEDS.x[0];
     const a = await b.open(url);
     for (const i of [1, 2]) await scrollTo(a, i);
     // Abre el post 3, ya contado, en otra pestaña: esta simulación enseña los mismos posts desde el 1.
     const popped = b.c.waitForEvent('page');
-    await a.evaluate(() => { window.open('/r/a/comments/3/', '_blank'); });
+    await a.evaluate(() => { window.open('/u/status/3', '_blank'); });
     const c = await popped;
     await wait(1200);
     assert.deepEqual([await badge(a), await badge(c)], ['3/6 posts', '3/6 posts'], 'no se cuenta dos veces');
@@ -161,6 +161,26 @@ test('extensión', { concurrency: 3 }, async (t) => {
     await a.bringToFront();
     await scrollTo(a, 5);
     assert.match(await popup(a), /6 posts/);
+    assert.deepEqual(b.errors, []);
+  });
+
+  it('Reddit: abrir un post para leerlo no suma', async (t) => {
+    const b = await browser(t, allOn());
+    const feed = await b.open(FEEDS.reddit[0]);
+    await scrollTo(feed, 1);
+    assert.equal(await badge(feed), '2/15 posts');
+    // La página del post trae ids distintos a los del feed: aun así no debe contar.
+    await b.c.route('**/comments/**', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><shreddit-post id="otro" style="display:block;height:900px">post 2, texto completo</shreddit-post>' }));
+    const popped = b.c.waitForEvent('page');
+    await feed.evaluate(() => { window.open('/r/a/comments/2/titulo/', '_blank'); });
+    const post = await popped;
+    await wait(1200);
+    await scrollTo(post, 1);
+    assert.deepEqual([await badge(feed), await badge(post)], ['2/15 posts', '2/15 posts']);
+    await post.close();
+    await feed.bringToFront();
+    await scrollTo(feed, 2);
+    assert.equal(await badge(feed), '3/15 posts', 'el feed sigue contando');
     assert.deepEqual(b.errors, []);
   });
 

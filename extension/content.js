@@ -280,7 +280,7 @@
     };
     const video = videoInUrl();
     if (video) add(video);
-    for (const el of video ? [] : posts()) {
+    for (const el of video || site.reading?.test(location.pathname) ? [] : posts()) {
       if (done.has(el) || !reached(el)) continue;
       done.add(el);
       add(read(el));

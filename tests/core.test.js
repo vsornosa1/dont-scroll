@@ -38,6 +38,14 @@ test('dominios: reconoce las redes, no imitaciones, y coinciden con el manifest'
   assert.deepEqual(manifest.content_scripts[0].matches.toSorted(), hosts.toSorted());
 });
 
+test('distingue leer un post de recorrer una lista', () => {
+  const reading = (site, p) => SITES[site].reading.test(p);
+  for (const p of ['/r/es/comments/1abc2d/un_titulo/', '/comments/1abc2d', '/r/pics/gallery/1abc2d', '/user/ana/comments/1abc2d/hola/']) assert(reading('reddit', p), p);
+  for (const p of ['/', '/r/es/', '/r/es/hot/', '/user/ana/comments/']) assert(!reading('reddit', p), p);
+  for (const p of ['/nasa/posts/pfbid0abc', '/groups/12/posts/34/', '/permalink.php', '/photo/']) assert(reading('facebook', p), p);
+  for (const p of ['/', '/groups/12/', '/nasa', '/photographer']) assert(!reading('facebook', p), p);
+});
+
 test('los dos idiomas tienen los mismos textos', () => {
   const es = require('../extension/_locales/es/messages.json'), en = require('../extension/_locales/en/messages.json');
   assert.deepEqual(Object.keys(es), Object.keys(en));

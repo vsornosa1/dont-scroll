@@ -8,7 +8,7 @@ Funciona con X, LinkedIn, Instagram, Facebook, TikTok, YouTube, Reddit y Threads
 
 ## Cómo funciona
 
-- Un contador pequeño muestra `7/15 posts` mientras haces scroll. El límite lo eliges tú, de 1 a 50. Todas las pestañas abiertas de una misma red comparten contador.
+- Un contador pequeño muestra `7/15 posts` mientras haces scroll. El límite lo eliges tú, de 1 a 50. Todas las pestañas abiertas de una misma red comparten contador. En Reddit y Facebook, abrir un post para leerlo no suma.
 - Al llegar, un popup te explica por qué ha salido, cuántos posts y minutos llevas y cuándo podrás volver. La pestaña se cierra 20 segundos después.
 - Cada red tiene su propia espera (30 minutos por defecto), que cuenta desde que la abres. Si vuelves antes, la pestaña se cierra.
 - Recargar, o abrir un post en otra pestaña mientras sigues dentro, no cuenta como volver a abrir.
